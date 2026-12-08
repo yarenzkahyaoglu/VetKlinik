@@ -1,0 +1,35 @@
+@{ ViewData["Title"] = "Ana Sayfa"; }
+
+<h1 class="h3 text-center mb-4">VetKlinik'e Hoş Geldiniz</h1>
+
+<div class="row g-4 justify-content-center">
+    <div class="col-12 col-md-4">
+        <a class="card giris-kart h-100 shadow-sm text-center text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Veteriner">
+            <div class="card-body">
+                <i class="bi bi-heart-pulse fs-1 text-primary"></i>
+                <h2 class="h5 mt-2">Veteriner Girişi</h2>
+                <p class="text-muted mb-0">Randevularınızı ve muayenelerinizi yönetin.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <a class="card giris-kart h-100 shadow-sm text-center text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Uye">
+            <div class="card-body">
+                <i class="bi bi-person-heart fs-1 text-success"></i>
+                <h2 class="h5 mt-2">Hayvan Sahibi Girişi</h2>
+                <p class="text-muted mb-0">Evcil hayvanlarınızı ve randevularınızı takip edin.</p>
+            </div>
+        </a>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <a class="card giris-kart h-100 shadow-sm text-center text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Admin">
+            <div class="card-body">
+                <i class="bi bi-shield-lock fs-1 text-dark"></i>
+                <h2 class="h5 mt-2">Admin Girişi</h2>
+                <p class="text-muted mb-0">Klinikleri, hizmetleri ve veterinerleri yönetin.</p>
+            </div>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,15 @@
+@model string
+@using Microsoft.AspNetCore.Identity
+@using VetKlinik.Core.Entities
+@inject UserManager<AppUser> UserManager
+@{
+    var kullanici = await UserManager.GetUserAsync(User);
+    var ad = string.IsNullOrWhiteSpace(kullanici?.AdSoyad) ? kullanici?.Email : kullanici.AdSoyad;
+}
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h1 class="h3">@Model</h1>
+        <p class="mb-1">Hoş geldin, <strong>@ad</strong></p>
+        <p class="text-muted mb-0">Bu panel yapım aşamasında.</p>
+    </div>
+</div>
