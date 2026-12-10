@@ -4,41 +4,51 @@ using VetKlinik.Core.Entities;
 
 namespace VetKlinik.Data;
 
-public class AppDbContext(DbContextOptions<AppDbContext> options) : IdentityDbContext<AppUser>(options)
+public class AppDbContext : IdentityDbContext<AppUser>
 {
-    public DbSet<Klinik> Klinikler => Set<Klinik>();
-    public DbSet<CalismaSaati> CalismaSaatleri => Set<CalismaSaati>();
-    public DbSet<Hizmet> Hizmetler => Set<Hizmet>();
-    public DbSet<UzmanlikAlani> UzmanlikAlanlari => Set<UzmanlikAlani>();
-    public DbSet<Veteriner> Veterinerler => Set<Veteriner>();
-    public DbSet<VeterinerHizmet> VeterinerHizmetleri => Set<VeterinerHizmet>();
-    public DbSet<Musaitlik> Musaitlikler => Set<Musaitlik>();
-    public DbSet<EvcilHayvan> EvcilHayvanlar => Set<EvcilHayvan>();
-    public DbSet<AsiKaydi> AsiKayitlari => Set<AsiKaydi>();
-    public DbSet<Randevu> Randevular => Set<Randevu>();
-    public DbSet<MuayeneNotu> MuayeneNotlari => Set<MuayeneNotu>();
-
-    protected override void OnModelCreating(ModelBuilder b)
+    public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
     {
-        base.OnModelCreating(b);
+    }
 
-        b.Entity<VeterinerHizmet>().HasKey(x => new { x.VeterinerId, x.HizmetId });
+    public DbSet<Hizmet> Hizmetler { get; set; }
+    public DbSet<Veteriner> Veterinerler { get; set; }
+    public DbSet<EvcilHayvan> EvcilHayvanlar { get; set; }
+    public DbSet<AsiKaydi> AsiKayitlari { get; set; }
+    public DbSet<Randevu> Randevular { get; set; }
 
-        b.Entity<Hizmet>().Property(x => x.Ucret).HasPrecision(10, 2);
-        b.Entity<Randevu>().Property(x => x.Ucret).HasPrecision(10, 2);
-        b.Entity<EvcilHayvan>().Property(x => x.Kilo).HasPrecision(6, 2);
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
 
-        b.Entity<Randevu>().Ignore(x => x.Bitis);
-        b.Entity<Randevu>().HasIndex(x => new { x.VeterinerId, x.Baslangic });
-        b.Entity<Randevu>().HasOne(x => x.MuayeneNotu).WithOne(x => x.Randevu)
-            .HasForeignKey<MuayeneNotu>(x => x.RandevuId);
+        builder.Entity<Hizmet>().Property(h => h.Ucret).HasPrecision(10, 2);
+        builder.Entity<EvcilHayvan>().Property(e => e.Kilo).HasPrecision(5, 2);
 
-        b.Entity<Randevu>().HasOne(x => x.Hizmet).WithMany()
+        builder.Entity<EvcilHayvan>()
+            .HasOne(e => e.Sahip)
+            .WithMany(u => u.EvcilHayvanlar)
+            .HasForeignKey(e => e.SahipId);
+
+        builder.Entity<Veteriner>()
+            .HasOne(v => v.User)
+            .WithOne()
+            .HasForeignKey<Veteriner>(v => v.UserId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        builder.Entity<Veteriner>()
+            .HasMany(v => v.Hizmetler)
+            .WithMany(h => h.Veterinerler)
+            .UsingEntity(j => j.ToTable("VeterinerHizmetleri"));
+
+        builder.Entity<Randevu>()
+            .HasOne(r => r.Veteriner)
+            .WithMany(v => v.Randevular)
+            .HasForeignKey(r => r.VeterinerId)
             .OnDelete(DeleteBehavior.Restrict);
-        b.Entity<Randevu>().HasOne(x => x.Veteriner).WithMany(v => v.Randevular)
-            .OnDelete(DeleteBehavior.Restrict);
 
-        b.Entity<EvcilHayvan>().HasOne(x => x.Sahip).WithMany(u => u.EvcilHayvanlar)
-            .HasForeignKey(x => x.SahipId);
+        builder.Entity<Randevu>()
+            .HasOne(r => r.Hizmet)
+            .WithMany(h => h.Randevular)
+            .HasForeignKey(r => r.HizmetId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

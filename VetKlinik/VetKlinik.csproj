@@ -7,7 +7,6 @@
     <UserSecretsId>vetklinik-web</UserSecretsId>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.1" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
@@ -17,6 +16,6 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VetKlinik.Core\VetKlinik.Core.csproj" />
-    <ProjectReference Include="..\VetKlinik.Services\VetKlinik.Services.csproj" />
+    <ProjectReference Include="..\VetKlinik.Data\VetKlinik.Data.csproj" />
   </ItemGroup>
 </Project>

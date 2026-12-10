@@ -1,6 +1,5 @@
 <Solution>
   <Project Path="VetKlinik.Core/VetKlinik.Core.csproj" />
   <Project Path="VetKlinik.Data/VetKlinik.Data.csproj" />
-  <Project Path="VetKlinik.Services/VetKlinik.Services.csproj" />
   <Project Path="VetKlinik/VetKlinik.csproj" />
 </Solution>
