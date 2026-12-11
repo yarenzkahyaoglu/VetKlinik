@@ -33,6 +33,13 @@
                     <button type="submit" class="btn btn-primary w-100">Giriş yap</button>
                 </form>
 
+                @if (Model.Rol == VetKlinik.Core.Constants.Roller.Uye)
+                {
+                    <div class="text-center mt-3">
+                        Hesabın yok mu? <a asp-action="Kayit">Kayıt ol</a>
+                    </div>
+                }
+
                 <div class="text-center mt-3">
                     <a asp-controller="Home" asp-action="Index">← Başka bir giriş türü seç</a>
                 </div>

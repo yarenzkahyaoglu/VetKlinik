@@ -1,0 +1,38 @@
+@model VetKlinik.Core.Entities.Hizmet
+@{
+    ViewData["Title"] = "Hizmeti Sil";
+    var randevuSayisi = (int)ViewBag.RandevuSayisi;
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Hizmeti Sil</h1>
+
+                <dl class="row mb-4">
+                    <dt class="col-5">Hizmet Adı</dt>
+                    <dd class="col-7">@Model.Ad</dd>
+                    <dt class="col-5">Süre</dt>
+                    <dd class="col-7">@Model.SureDakika dk</dd>
+                    <dt class="col-5">Ücret</dt>
+                    <dd class="col-7">@Model.Ucret.ToString("0.00") ₺</dd>
+                </dl>
+
+                @if (randevuSayisi > 0)
+                {
+                    <div class="alert alert-warning">Bu hizmete ait @randevuSayisi randevu olduğu için silinemez.</div>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+                }
+                else
+                {
+                    <p>Bu hizmeti silmek istediğinize emin misiniz?</p>
+                    <form asp-action="Sil" asp-route-id="@Model.Id" method="post">
+                        <button type="submit" class="btn btn-danger">Evet, sil</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

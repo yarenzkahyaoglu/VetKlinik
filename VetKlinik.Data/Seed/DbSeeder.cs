@@ -31,6 +31,20 @@ public static class DbSeeder
 
         await TestKullanicisiAsync(userManager, "veteriner@vetklinik.com", "vet123", "Test Veteriner", Roller.Veteriner);
         await TestKullanicisiAsync(userManager, "uye@vetklinik.com", "uye123", "Test Hayvan Sahibi", Roller.Uye);
+
+        var vetUser = await userManager.FindByEmailAsync("veteriner@vetklinik.com");
+        if (vetUser is not null && !await db.Veterinerler.AnyAsync(v => v.UserId == vetUser.Id))
+        {
+            db.Veterinerler.Add(new Veteriner
+            {
+                AdSoyad = vetUser.AdSoyad,
+                Uzmanlik = "Genel Muayene",
+                MesaiBaslangic = new TimeOnly(9, 0),
+                MesaiBitis = new TimeOnly(17, 0),
+                UserId = vetUser.Id
+            });
+            await db.SaveChangesAsync();
+        }
     }
 
     private static async Task TestKullanicisiAsync(UserManager<AppUser> userManager, string email, string sifre, string adSoyad, string rol)

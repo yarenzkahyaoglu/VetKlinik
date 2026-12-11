@@ -6,13 +6,17 @@ public class Hizmet
 {
     public int Id { get; set; }
 
-    [Required, StringLength(100)]
+    [Required(ErrorMessage = "Hizmet adı zorunludur.")]
+    [StringLength(100, ErrorMessage = "Hizmet adı en fazla 100 karakter olabilir.")]
+    [Display(Name = "Hizmet Adı")]
     public string Ad { get; set; } = "";
 
-    [Range(5, 240)]
+    [Range(5, 240, ErrorMessage = "Süre 5 ile 240 dakika arasında olmalıdır.")]
+    [Display(Name = "Süre (dakika)")]
     public int SureDakika { get; set; }
 
-    [Range(0, 100000)]
+    [Range(0, 100000, ErrorMessage = "Ücret 0 ile 100000 arasında olmalıdır.")]
+    [Display(Name = "Ücret (₺)")]
     public decimal Ucret { get; set; }
 
     public List<Veteriner> Veterinerler { get; set; } = new();

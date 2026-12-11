@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using VetKlinik.Core.Constants;
 using VetKlinik.Core.Entities;
 using VetKlinik.Web.Helpers;
 using VetKlinik.Web.Models;
@@ -49,6 +50,43 @@ public class AccountController(UserManager<AppUser> userManager, SignInManager<A
         }
 
         return Redirect(RolYonlendirme.PanelAdresi(model.Rol));
+    }
+
+    [HttpGet]
+    public IActionResult Kayit() => View(new KayitViewModel());
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Kayit(KayitViewModel model)
+    {
+        if (!ModelState.IsValid)
+            return View(model);
+
+        if (await userManager.FindByEmailAsync(model.Email) is not null)
+        {
+            ModelState.AddModelError(nameof(model.Email), "Bu e-posta adresi zaten kayıtlı.");
+            return View(model);
+        }
+
+        var user = new AppUser
+        {
+            AdSoyad = model.AdSoyad,
+            UserName = model.Email,
+            Email = model.Email
+        };
+
+        var sonuc = await userManager.CreateAsync(user, model.Sifre);
+        if (!sonuc.Succeeded)
+        {
+            foreach (var hata in sonuc.Errors)
+                ModelState.AddModelError("", hata.Description);
+            return View(model);
+        }
+
+        await userManager.AddToRoleAsync(user, Roller.Uye);
+        await signInManager.SignInAsync(user, isPersistent: false);
+
+        return Redirect(RolYonlendirme.PanelAdresi(Roller.Uye));
     }
 
     [HttpPost]

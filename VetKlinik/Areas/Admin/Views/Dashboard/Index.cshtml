@@ -1,3 +1,24 @@
 @{ ViewData["Title"] = "Admin Paneli"; }
 
 <partial name="_PanelKarsilama" model="@("Admin Paneli")" />
+
+<div class="row g-3 mt-2">
+    <div class="col-12 col-md-4">
+        <a asp-controller="Hizmetler" asp-action="Index" class="card h-100 shadow-sm text-decoration-none text-reset">
+            <div class="card-body">
+                <i class="bi bi-list-check fs-3 text-primary"></i>
+                <h2 class="h5 mt-2">Hizmetler</h2>
+                <p class="text-muted mb-0">Hizmetleri ekleyin, düzenleyin ve silin.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-4">
+        <a asp-controller="Veterinerler" asp-action="Index" class="card h-100 shadow-sm text-decoration-none text-reset">
+            <div class="card-body">
+                <i class="bi bi-person-badge fs-3 text-primary"></i>
+                <h2 class="h5 mt-2">Veterinerler</h2>
+                <p class="text-muted mb-0">Veterinerleri, mesai saatlerini ve hizmetlerini yönetin.</p>
+            </div>
+        </a>
+    </div>
+</div>
