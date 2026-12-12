@@ -6,18 +6,26 @@ public class EvcilHayvan
 {
     public int Id { get; set; }
 
-    [Required, StringLength(50)]
+    [Required(ErrorMessage = "Hayvanın adı zorunludur.")]
+    [StringLength(50, ErrorMessage = "Ad en fazla 50 karakter olabilir.")]
+    [Display(Name = "Adı")]
     public string Ad { get; set; } = "";
 
-    [Required, StringLength(40)]
+    [Required(ErrorMessage = "Tür zorunludur.")]
+    [StringLength(40, ErrorMessage = "Tür en fazla 40 karakter olabilir.")]
+    [Display(Name = "Türü")]
     public string Tur { get; set; } = "";
 
-    [StringLength(60)]
+    [StringLength(60, ErrorMessage = "Irk en fazla 60 karakter olabilir.")]
+    [Display(Name = "Irkı")]
     public string? Irk { get; set; }
 
+    [Required(ErrorMessage = "Doğum tarihi zorunludur.")]
+    [Display(Name = "Doğum Tarihi")]
     public DateOnly DogumTarihi { get; set; }
 
-    [Range(0.1, 200)]
+    [Range(0.1, 200, ErrorMessage = "Kilo 0,1 ile 200 kg arasında olmalıdır.")]
+    [Display(Name = "Kilo (kg)")]
     public decimal Kilo { get; set; }
 
     public string SahipId { get; set; } = "";

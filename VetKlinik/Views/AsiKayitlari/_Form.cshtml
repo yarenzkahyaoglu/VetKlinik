@@ -1,0 +1,40 @@
+@model VetKlinik.Core.Entities.AsiKaydi
+@{ var bugun = DateTime.Today.ToString("yyyy-MM-dd"); }
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+<input type="hidden" asp-for="Id" />
+<input type="hidden" asp-for="EvcilHayvanId" />
+
+<div class="mb-3">
+    <label asp-for="AsiAdi" class="form-label"></label>
+    <input asp-for="AsiAdi" class="form-control" placeholder="Örn. Kuduz, Karma" />
+    <span asp-validation-for="AsiAdi" class="text-danger small"></span>
+</div>
+
+<div class="row">
+    <div class="col-6 mb-3">
+        <label asp-for="YapildigiTarih" class="form-label"></label>
+        <input asp-for="YapildigiTarih" type="date" asp-format="{0:yyyy-MM-dd}" max="@bugun" class="form-control" />
+        <span asp-validation-for="YapildigiTarih" class="text-danger small"></span>
+    </div>
+    <div class="col-6 mb-3">
+        <label asp-for="SonrakiDozTarihi" class="form-label"></label>
+        <input asp-for="SonrakiDozTarihi" type="date" asp-format="{0:yyyy-MM-dd}" class="form-control" />
+        <span asp-validation-for="SonrakiDozTarihi" class="text-danger small"></span>
+        <span id="dozHata" class="text-danger small"></span>
+    </div>
+</div>
+
+<script>
+    document.getElementById("SonrakiDozTarihi").form.addEventListener("submit", function (e) {
+        var yapildigi = document.getElementById("YapildigiTarih").value;
+        var sonraki = document.getElementById("SonrakiDozTarihi").value;
+        var hata = document.getElementById("dozHata");
+        if (yapildigi && sonraki && sonraki <= yapildigi) {
+            e.preventDefault();
+            hata.textContent = "Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır.";
+        } else {
+            hata.textContent = "";
+        }
+    });
+</script>

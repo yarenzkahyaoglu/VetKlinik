@@ -1,0 +1,23 @@
+@model VetKlinik.Core.Entities.EvcilHayvan
+@{ ViewData["Title"] = "Evcil Hayvanı Düzenle"; }
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Evcil Hayvanı Düzenle</h1>
+
+                <form asp-action="Duzenle" asp-route-id="@Model.Id" method="post">
+                    <partial name="_Form" model="Model" />
+
+                    <button type="submit" class="btn btn-primary">Güncelle</button>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
