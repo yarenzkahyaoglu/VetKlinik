@@ -1,0 +1,75 @@
+@model List<VetKlinik.Core.Entities.Randevu>
+@using VetKlinik.Core.Entities
+@using VetKlinik.Core.Enums
+@{
+    ViewData["Title"] = "Randevular";
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+    var veterinerId = (int?)ViewBag.VeterinerId;
+    var durum = (RandevuDurumu?)ViewBag.Durum;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Tüm Randevular</h1>
+    <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Panele dön</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 mb-3">
+    <div class="col-12 col-md-4">
+        <select name="veterinerId" class="form-select">
+            <option value="">Tüm veterinerler</option>
+            @foreach (var v in veterinerler)
+            {
+                <option value="@v.Id" selected="@(veterinerId == v.Id)">@v.AdSoyad</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-4">
+        <select name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            <option value="@RandevuDurumu.Bekliyor" selected="@(durum == RandevuDurumu.Bekliyor)">Onay bekleyen</option>
+            <option value="@RandevuDurumu.Onaylandi" selected="@(durum == RandevuDurumu.Onaylandi)">Onaylanan</option>
+            <option value="@RandevuDurumu.Tamamlandi" selected="@(durum == RandevuDurumu.Tamamlandi)">Tamamlanan</option>
+            <option value="@RandevuDurumu.Reddedildi" selected="@(durum == RandevuDurumu.Reddedildi)">Reddedilen</option>
+            <option value="@RandevuDurumu.IptalEdildi" selected="@(durum == RandevuDurumu.IptalEdildi)">İptal edilen</option>
+        </select>
+    </div>
+    <div class="col-12 col-md-4">
+        <button type="submit" class="btn btn-primary">Filtrele</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+    </div>
+</form>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Randevu bulunamadı.</div>
+}
+else
+{
+    <table class="table table-hover bg-white shadow-sm align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih</th>
+                <th>Evcil Hayvan</th>
+                <th>Sahibi</th>
+                <th>Veteriner</th>
+                <th>Hizmet</th>
+                <th>Durum</th>
+                <th>Muayene Notu</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@r.EvcilHayvan!.Ad <span class="text-muted small">(@r.EvcilHayvan.Tur)</span></td>
+                    <td>@r.EvcilHayvan.Sahip?.AdSoyad</td>
+                    <td>@r.Veteriner!.AdSoyad</td>
+                    <td>@r.Hizmet!.Ad</td>
+                    <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /></td>
+                    <td class="small">@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

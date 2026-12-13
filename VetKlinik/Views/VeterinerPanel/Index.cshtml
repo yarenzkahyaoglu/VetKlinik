@@ -1,3 +1,98 @@
-@{ ViewData["Title"] = "Veteriner Paneli"; }
+@model List<VetKlinik.Core.Entities.Randevu>
+@using VetKlinik.Core.Entities
+@using VetKlinik.Core.Enums
+@{
+    ViewData["Title"] = "Veteriner Paneli";
+    var veteriner = (Veteriner)ViewBag.Veteriner;
+    var zaman = (string)ViewBag.Zaman;
+    var durum = (RandevuDurumu?)ViewBag.Durum;
+    var sekmeler = new[] { ("bugun", "Bugün"), ("yaklasan", "Yaklaşan"), ("gecmis", "Geçmiş"), ("tumu", "Tümü") };
+}
 
-<partial name="_PanelKarsilama" model="@("Veteriner Paneli")" />
+<div class="card shadow-sm mb-3">
+    <div class="card-body p-4">
+        <h1 class="h3">Veteriner Paneli</h1>
+        <p class="mb-1">Hoş geldin, <strong>@veteriner.AdSoyad</strong> <span class="text-muted">(@veteriner.Uzmanlik)</span></p>
+        <p class="text-muted mb-0">
+            Mesai: @veteriner.MesaiBaslangic.ToString("HH:mm") - @veteriner.MesaiBitis.ToString("HH:mm")
+            · Onay bekleyen: <strong>@ViewBag.BekleyenSayisi</strong>
+            · Bugünkü onaylı randevu: <strong>@ViewBag.BugunSayisi</strong>
+        </p>
+    </div>
+</div>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <ul class="nav nav-pills">
+        @foreach (var (deger, yazi) in sekmeler)
+        {
+            <li class="nav-item">
+                <a class="nav-link @(zaman == deger ? "active" : "")" asp-action="Index" asp-route-zaman="@deger" asp-route-durum="@durum">@yazi</a>
+            </li>
+        }
+    </ul>
+    <form method="get" asp-action="Index">
+        <input type="hidden" name="zaman" value="@zaman" />
+        <select name="durum" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm durumlar</option>
+            <option value="@RandevuDurumu.Bekliyor" selected="@(durum == RandevuDurumu.Bekliyor)">Onay bekleyen</option>
+            <option value="@RandevuDurumu.Onaylandi" selected="@(durum == RandevuDurumu.Onaylandi)">Onaylanan</option>
+            <option value="@RandevuDurumu.Tamamlandi" selected="@(durum == RandevuDurumu.Tamamlandi)">Tamamlanan</option>
+            <option value="@RandevuDurumu.Reddedildi" selected="@(durum == RandevuDurumu.Reddedildi)">Reddedilen</option>
+            <option value="@RandevuDurumu.IptalEdildi" selected="@(durum == RandevuDurumu.IptalEdildi)">İptal edilen</option>
+        </select>
+    </form>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Bu filtreye uygun randevu yok.</div>
+}
+else
+{
+    <table class="table table-hover bg-white shadow-sm align-middle">
+        <thead class="table-light">
+            <tr>
+                <th>Tarih</th>
+                <th>Evcil Hayvan</th>
+                <th>Sahibi</th>
+                <th>Hizmet</th>
+                <th>Durum</th>
+                <th class="text-end">İşlemler</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td>@r.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                    <td>@r.EvcilHayvan!.Ad <span class="text-muted small">(@r.EvcilHayvan.Tur)</span></td>
+                    <td>@r.EvcilHayvan.Sahip?.AdSoyad</td>
+                    <td>@r.Hizmet!.Ad <span class="text-muted small">(@r.Hizmet.SureDakika dk)</span></td>
+                    <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /></td>
+                    <td class="text-end">
+                        <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
+                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form asp-action="Onayla" asp-route-id="@r.Id" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                            </form>
+                            <form asp-action="Reddet" asp-route-id="@r.Id" method="post" class="d-inline"
+                                  onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

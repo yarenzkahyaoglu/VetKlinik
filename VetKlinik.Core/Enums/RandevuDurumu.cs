@@ -5,5 +5,6 @@ public enum RandevuDurumu
     Bekliyor,
     Onaylandi,
     Reddedildi,
-    IptalEdildi
+    IptalEdildi,
+    Tamamlandi
 }

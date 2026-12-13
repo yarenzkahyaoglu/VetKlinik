@@ -1,0 +1,91 @@
+@model VetKlinik.Core.Entities.Randevu
+@using VetKlinik.Core.Enums
+@{ ViewData["Title"] = "Randevu Detayı"; }
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-10 col-lg-8">
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success">@mesaj</div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger">@hata</div>
+        }
+
+        <div class="card shadow-sm mb-3">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Randevu Detayı</h1>
+
+                <dl class="row mb-4">
+                    <dt class="col-5">Tarih</dt>
+                    <dd class="col-7">@Model.Tarih.ToString("dd.MM.yyyy HH:mm") - @Model.Tarih.AddMinutes(Model.Hizmet!.SureDakika).ToString("HH:mm")</dd>
+                    <dt class="col-5">Hizmet</dt>
+                    <dd class="col-7">@Model.Hizmet.Ad (@Model.Hizmet.SureDakika dk)</dd>
+                    <dt class="col-5">Durum</dt>
+                    <dd class="col-7"><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="Model.Durum" /></dd>
+                    <dt class="col-5">Evcil Hayvan</dt>
+                    <dd class="col-7">@Model.EvcilHayvan!.Ad (@Model.EvcilHayvan.Tur@(string.IsNullOrWhiteSpace(Model.EvcilHayvan.Irk) ? "" : ", " + Model.EvcilHayvan.Irk))</dd>
+                    <dt class="col-5">Doğum Tarihi / Kilo</dt>
+                    <dd class="col-7">@Model.EvcilHayvan.DogumTarihi.ToString("dd.MM.yyyy") / @Model.EvcilHayvan.Kilo.ToString("0.##") kg</dd>
+                    <dt class="col-5">Sahibi</dt>
+                    <dd class="col-7">@Model.EvcilHayvan.Sahip?.AdSoyad <span class="text-muted">(@Model.EvcilHayvan.Sahip?.Email)</span></dd>
+                    <dt class="col-5">Muayene Notu</dt>
+                    <dd class="col-7">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+                </dl>
+
+                @if (Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <form asp-action="Onayla" asp-route-id="@Model.Id" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-success">Onayla</button>
+                    </form>
+                    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Bu randevuyu reddetmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-outline-danger">Reddet</button>
+                    </form>
+                }
+
+                @if (Model.Durum == RandevuDurumu.Onaylandi)
+                {
+                    <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+                        <div class="mb-3">
+                            <label for="muayeneNotu" class="form-label">Muayene Notu</label>
+                            <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="5" maxlength="2000" required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Notu kaydet ve tamamla</button>
+                    </form>
+                }
+
+                <a asp-action="Index" class="btn btn-outline-secondary mt-3">Listeye dön</a>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h2 class="h5 mb-3">Aşı Kayıtları</h2>
+                @if (Model.EvcilHayvan.AsiKayitlari.Count == 0)
+                {
+                    <p class="text-muted mb-0">Aşı kaydı yok.</p>
+                }
+                else
+                {
+                    <table class="table table-sm mb-0">
+                        <thead>
+                            <tr><th>Aşı</th><th>Yapılma</th><th>Sonraki</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var a in Model.EvcilHayvan.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                            {
+                                <tr>
+                                    <td>@a.AsiAdi</td>
+                                    <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                                    <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+            </div>
+        </div>
+    </div>
+</div>
