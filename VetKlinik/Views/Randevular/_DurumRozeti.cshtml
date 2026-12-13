@@ -1,0 +1,12 @@
+@model VetKlinik.Core.Enums.RandevuDurumu
+@using VetKlinik.Core.Enums
+@{
+    var (yazi, renk) = Model switch
+    {
+        RandevuDurumu.Bekliyor => ("Onay bekliyor", "warning"),
+        RandevuDurumu.Onaylandi => ("Onaylandı", "success"),
+        RandevuDurumu.Reddedildi => ("Reddedildi", "danger"),
+        _ => ("İptal edildi", "secondary")
+    };
+}
+<span class="badge text-bg-@renk">@yazi</span>

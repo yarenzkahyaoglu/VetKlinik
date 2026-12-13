@@ -4,5 +4,6 @@ public enum RandevuDurumu
 {
     Bekliyor,
     Onaylandi,
-    Reddedildi
+    Reddedildi,
+    IptalEdildi
 }

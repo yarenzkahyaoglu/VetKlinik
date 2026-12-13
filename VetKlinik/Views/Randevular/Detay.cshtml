@@ -1,0 +1,37 @@
+@model VetKlinik.Core.Entities.Randevu
+@using VetKlinik.Core.Enums
+@{ ViewData["Title"] = "Randevu Detayı"; }
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Randevu Detayı</h1>
+
+                <dl class="row mb-4">
+                    <dt class="col-5">Tarih</dt>
+                    <dd class="col-7">@Model.Tarih.ToString("dd.MM.yyyy HH:mm") - @Model.Tarih.AddMinutes(Model.Hizmet!.SureDakika).ToString("HH:mm")</dd>
+                    <dt class="col-5">Evcil Hayvan</dt>
+                    <dd class="col-7">@Model.EvcilHayvan!.Ad (@Model.EvcilHayvan.Tur)</dd>
+                    <dt class="col-5">Hizmet</dt>
+                    <dd class="col-7">@Model.Hizmet.Ad (@Model.Hizmet.SureDakika dk, @Model.Hizmet.Ucret.ToString("0.##") ₺)</dd>
+                    <dt class="col-5">Veteriner</dt>
+                    <dd class="col-7">@Model.Veteriner!.AdSoyad <span class="text-muted">(@Model.Veteriner.Uzmanlik)</span></dd>
+                    <dt class="col-5">Durum</dt>
+                    <dd class="col-7"><partial name="_DurumRozeti" model="Model.Durum" /></dd>
+                    <dt class="col-5">Muayene Notu</dt>
+                    <dd class="col-7">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+                </dl>
+
+                <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+                @if (Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" class="d-inline"
+                          onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">
+                        <button type="submit" class="btn btn-danger">Randevuyu iptal et</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>

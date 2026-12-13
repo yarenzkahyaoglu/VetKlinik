@@ -1,0 +1,135 @@
+@model VetKlinik.Web.Models.RandevuAlViewModel
+@using VetKlinik.Core.Entities
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hayvanlar = (List<EvcilHayvan>)ViewBag.Hayvanlar;
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+    var bugun = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="row justify-content-center">
+    <div class="col-12 col-md-8 col-lg-6">
+        <div class="card shadow-sm">
+            <div class="card-body p-4">
+                <h1 class="h4 mb-4">Randevu Al</h1>
+
+                @if (hayvanlar.Count == 0)
+                {
+                    <div class="alert alert-info">Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.</div>
+                    <a asp-controller="EvcilHayvanlar" asp-action="Ekle" class="btn btn-primary">Evcil hayvan ekle</a>
+                    <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                }
+                else
+                {
+                    <form asp-action="Al" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2"></div>
+
+                        <div class="mb-3">
+                            <label asp-for="EvcilHayvanId" class="form-label"></label>
+                            <select asp-for="EvcilHayvanId" class="form-select">
+                                <option value="">Seçiniz</option>
+                                @foreach (var h in hayvanlar)
+                                {
+                                    <option value="@h.Id">@h.Ad (@h.Tur)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="EvcilHayvanId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="HizmetId" class="form-label"></label>
+                            <select asp-for="HizmetId" class="form-select">
+                                <option value="">Seçiniz</option>
+                                @foreach (var h in hizmetler)
+                                {
+                                    <option value="@h.Id" data-sure="@h.SureDakika">@h.Ad (@h.SureDakika dk, @h.Ucret.ToString("0.##") ₺)</option>
+                                }
+                            </select>
+                            <span asp-validation-for="HizmetId" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="VeterinerId" class="form-label"></label>
+                            <select asp-for="VeterinerId" class="form-select">
+                                <option value="">Önce hizmet seçiniz</option>
+                                @foreach (var v in veterinerler)
+                                {
+                                    <option value="@v.Id"
+                                            data-hizmetler="@string.Join(",", v.Hizmetler.Select(h => h.Id))"
+                                            data-baslangic="@v.MesaiBaslangic.ToString("HH:mm")"
+                                            data-bitis="@v.MesaiBitis.ToString("HH:mm")">
+                                        @v.AdSoyad - @v.Uzmanlik (@v.MesaiBaslangic.ToString("HH:mm") - @v.MesaiBitis.ToString("HH:mm"))
+                                    </option>
+                                }
+                            </select>
+                            <span asp-validation-for="VeterinerId" class="text-danger small"></span>
+                            <div id="veterinerYok" class="text-danger small d-none">Bu hizmeti veren veteriner bulunmuyor.</div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Tarih" class="form-label"></label>
+                            <input asp-for="Tarih" type="date" asp-format="{0:yyyy-MM-dd}" min="@bugun" class="form-control"
+                                   data-msg-min="Geçmiş bir tarihe randevu alınamaz." />
+                            <span asp-validation-for="Tarih" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-2">
+                            <label asp-for="Saat" class="form-label"></label>
+                            <input asp-for="Saat" type="time" step="900" asp-format="{0:HH:mm}" class="form-control" />
+                            <span asp-validation-for="Saat" class="text-danger small"></span>
+                        </div>
+                        <div id="mesaiBilgi" class="form-text mb-3"></div>
+
+                        <button type="submit" class="btn btn-primary">Randevu talebi gönder</button>
+                        <a asp-action="Index" class="btn btn-outline-secondary">Vazgeç</a>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function veterinerleriFiltrele() {
+            var hizmetId = $("#HizmetId").val();
+            var uygunSayisi = 0;
+
+            $("#VeterinerId option[data-hizmetler]").each(function () {
+                var uygun = hizmetId !== "" && $(this).data("hizmetler").toString().split(",").indexOf(hizmetId) >= 0;
+                $(this).prop("hidden", !uygun).prop("disabled", !uygun);
+                if (uygun) uygunSayisi++;
+            });
+
+            if ($("#VeterinerId option:selected").prop("disabled")) {
+                $("#VeterinerId").val("");
+            }
+            $("#VeterinerId option:first").text(hizmetId === "" ? "Önce hizmet seçiniz" : "Seçiniz");
+            $("#veterinerYok").toggleClass("d-none", hizmetId === "" || uygunSayisi > 0);
+        }
+
+        function mesaiGuncelle() {
+            var veteriner = $("#VeterinerId option:selected");
+            var sure = $("#HizmetId option:selected").data("sure");
+
+            if (!veteriner.data("baslangic") || !sure) {
+                $("#mesaiBilgi").text("");
+                return;
+            }
+
+            $("#mesaiBilgi").text("Veterinerin mesaisi " + veteriner.data("baslangic") + " - " + veteriner.data("bitis") +
+                ". Bu hizmet " + sure + " dakika sürüyor.");
+        }
+
+        $("#HizmetId").on("change", function () {
+            veterinerleriFiltrele();
+            mesaiGuncelle();
+        });
+        $("#VeterinerId").on("change", mesaiGuncelle);
+
+        veterinerleriFiltrele();
+        mesaiGuncelle();
+    </script>
+}
