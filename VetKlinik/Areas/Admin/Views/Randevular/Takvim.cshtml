@@ -1,0 +1,32 @@
+@model VetKlinik.Web.Models.TakvimViewModel
+@using VetKlinik.Core.Entities
+@{
+    ViewData["Title"] = "Randevu Takvimi";
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+    var veterinerId = (int?)ViewBag.VeterinerId;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Randevu Takvimi</h1>
+    <div>
+        <a asp-action="Index" class="btn btn-outline-secondary">Liste görünümü</a>
+        <a asp-controller="Dashboard" asp-action="Index" class="btn btn-outline-secondary">Panele dön</a>
+    </div>
+</div>
+
+<form method="get" asp-action="Takvim" class="row g-2 mb-3">
+    <input type="hidden" name="hafta" value="@Model.HaftaBasi.ToString("yyyy-MM-dd")" />
+    <div class="col-12 col-md-4">
+        <select name="veterinerId" class="form-select" onchange="this.form.submit()">
+            <option value="">Tüm veterinerler</option>
+            @foreach (var v in veterinerler)
+            {
+                <option value="@v.Id" selected="@(veterinerId == v.Id)">@v.AdSoyad (@v.MesaiBaslangic.ToString("HH:mm") - @v.MesaiBitis.ToString("HH:mm"))</option>
+            }
+        </select>
+    </div>
+</form>
+
+<partial name="_HaftalikTakvim" model="Model" />
+
+<p class="text-muted small mt-2">Her hücrede o saatte başlayan randevular görünür. Reddedilen ve iptal edilen randevular takvimde gösterilmez.</p>

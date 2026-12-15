@@ -3,7 +3,7 @@
 <partial name="_PanelKarsilama" model="@("Admin Paneli")" />
 
 <div class="row g-3 mt-2">
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-3">
         <a asp-controller="Hizmetler" asp-action="Index" class="card h-100 shadow-sm text-decoration-none text-reset">
             <div class="card-body">
                 <i class="bi bi-list-check fs-3 text-primary"></i>
@@ -12,7 +12,7 @@
             </div>
         </a>
     </div>
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-3">
         <a asp-controller="Veterinerler" asp-action="Index" class="card h-100 shadow-sm text-decoration-none text-reset">
             <div class="card-body">
                 <i class="bi bi-person-badge fs-3 text-primary"></i>
@@ -21,12 +21,21 @@
             </div>
         </a>
     </div>
-    <div class="col-12 col-md-4">
+    <div class="col-12 col-md-6 col-lg-3">
         <a asp-controller="Randevular" asp-action="Index" class="card h-100 shadow-sm text-decoration-none text-reset">
             <div class="card-body">
                 <i class="bi bi-calendar-check fs-3 text-primary"></i>
                 <h2 class="h5 mt-2">Randevular</h2>
                 <p class="text-muted mb-0">Tüm randevuları ve durumlarını görüntüleyin.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-12 col-md-6 col-lg-3">
+        <a asp-controller="Randevular" asp-action="Takvim" class="card h-100 shadow-sm text-decoration-none text-reset">
+            <div class="card-body">
+                <i class="bi bi-calendar-week fs-3 text-primary"></i>
+                <h2 class="h5 mt-2">Takvim</h2>
+                <p class="text-muted mb-0">Tüm veterinerlerin haftalık randevu takvimini görün.</p>
             </div>
         </a>
     </div>

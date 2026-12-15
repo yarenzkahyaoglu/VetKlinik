@@ -1,0 +1,91 @@
+@model VetKlinik.Web.Models.TakvimViewModel
+@using System.Globalization
+@using VetKlinik.Core.Enums
+@{
+    var tr = new CultureInfo("tr-TR");
+    var bugun = DateOnly.FromDateTime(DateTime.Today);
+    var haftaSonu = Model.HaftaBasi.AddDays(6);
+
+    Dictionary<string, string> Rota(DateOnly hafta)
+    {
+        var d = new Dictionary<string, string>(Model.RotaDegerleri);
+        d["hafta"] = hafta.ToString("yyyy-MM-dd");
+        return d;
+    }
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div class="btn-group">
+        <a class="btn btn-outline-secondary" asp-all-route-data="Rota(Model.HaftaBasi.AddDays(-7))">&laquo; Önceki hafta</a>
+        <a class="btn btn-outline-secondary" asp-all-route-data="Rota(bugun)">Bu hafta</a>
+        <a class="btn btn-outline-secondary" asp-all-route-data="Rota(Model.HaftaBasi.AddDays(7))">Sonraki hafta &raquo;</a>
+    </div>
+    <strong>@Model.HaftaBasi.ToString("d MMMM", tr) - @haftaSonu.ToString("d MMMM yyyy", tr)</strong>
+</div>
+
+<div class="d-flex flex-wrap gap-3 small mb-2">
+    <span><span class="takvim-renk text-bg-warning"></span> Onay bekliyor</span>
+    <span><span class="takvim-renk text-bg-success"></span> Onaylandı</span>
+    <span><span class="takvim-renk text-bg-primary"></span> Tamamlandı</span>
+</div>
+
+<div class="table-responsive">
+    <table class="table table-bordered bg-white takvim-tablo mb-0">
+        <thead class="table-light">
+            <tr>
+                <th>Saat</th>
+                @for (var g = 0; g < 7; g++)
+                {
+                    var gun = Model.HaftaBasi.AddDays(g);
+                    <th class="text-center @(gun == bugun ? "table-primary" : "")">
+                        @gun.ToString("dddd", tr)<br />
+                        <span class="small text-muted">@gun.ToString("dd.MM")</span>
+                    </th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @for (var saat = Model.BaslangicSaati; saat < Model.BitisSaati; saat++)
+            {
+                <tr>
+                    <th class="text-muted small">@saat.ToString("00"):00</th>
+                    @for (var g = 0; g < 7; g++)
+                    {
+                        var gun = Model.HaftaBasi.AddDays(g);
+                        var randevular = Model.Randevular
+                            .Where(r => DateOnly.FromDateTime(r.Tarih) == gun && r.Tarih.Hour == saat)
+                            .OrderBy(r => r.Tarih)
+                            .ToList();
+                        <td>
+                            @foreach (var r in randevular)
+                            {
+                                var renk = r.Durum switch
+                                {
+                                    RandevuDurumu.Onaylandi => "success",
+                                    RandevuDurumu.Tamamlandi => "primary",
+                                    _ => "warning"
+                                };
+                                if (Model.DetayAction is not null)
+                                {
+                                    <a asp-action="@Model.DetayAction" asp-route-id="@r.Id" class="takvim-randevu text-bg-@renk">
+                                        <strong>@r.Tarih.ToString("HH:mm")</strong> @r.EvcilHayvan!.Ad<br />@r.Hizmet!.Ad
+                                    </a>
+                                }
+                                else
+                                {
+                                    <div class="takvim-randevu text-bg-@renk">
+                                        <strong>@r.Tarih.ToString("HH:mm")</strong> @r.EvcilHayvan!.Ad<br />@r.Hizmet!.Ad
+                                        @if (Model.VeterinerGoster)
+                                        {
+                                            <br /><em>@r.Veteriner?.AdSoyad</em>
+                                        }
+                                    </div>
+                                }
+                            }
+                        </td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

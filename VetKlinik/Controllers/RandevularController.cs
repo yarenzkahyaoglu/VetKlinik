@@ -72,6 +72,40 @@ public class RandevularController(AppDbContext db, UserManager<AppUser> userMana
         return RedirectToAction(nameof(Index));
     }
 
+    [HttpGet]
+    public async Task<IActionResult> BosSaatler(int hizmetId, int veterinerId, DateOnly tarih)
+    {
+        var hizmet = await db.Hizmetler.FindAsync(hizmetId);
+        var veteriner = await db.Veterinerler
+            .Include(v => v.Hizmetler)
+            .FirstOrDefaultAsync(v => v.Id == veterinerId);
+        if (hizmet is null || veteriner is null || !veteriner.Hizmetler.Any(h => h.Id == hizmetId))
+            return Json(new List<string>());
+
+        var gunBasi = tarih.ToDateTime(TimeOnly.MinValue);
+        var gunSonu = gunBasi.AddDays(1);
+        var doluSaatler = await db.Randevular
+            .Include(r => r.Hizmet)
+            .Where(r => r.VeterinerId == veterinerId
+                        && r.Tarih >= gunBasi && r.Tarih < gunSonu
+                        && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+            .ToListAsync();
+
+        var saatler = new List<string>();
+        var aday = tarih.ToDateTime(veteriner.MesaiBaslangic);
+        var mesaiBitis = tarih.ToDateTime(veteriner.MesaiBitis);
+        while (aday.AddMinutes(hizmet.SureDakika) <= mesaiBitis)
+        {
+            var bitis = aday.AddMinutes(hizmet.SureDakika);
+            var dolu = doluSaatler.Any(r => aday < r.Tarih.AddMinutes(r.Hizmet!.SureDakika) && r.Tarih < bitis);
+            if (aday > DateTime.Now && !dolu)
+                saatler.Add(aday.ToString("HH:mm"));
+            aday = aday.AddMinutes(15);
+        }
+
+        return Json(saatler);
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Iptal(int id)

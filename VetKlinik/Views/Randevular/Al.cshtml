@@ -75,8 +75,10 @@
                         </div>
 
                         <div class="mb-2">
-                            <label asp-for="Saat" class="form-label"></label>
-                            <input asp-for="Saat" type="time" step="900" asp-format="{0:HH:mm}" class="form-control" />
+                            <label class="form-label">Uygun saatler</label>
+                            <input asp-for="Saat" type="hidden" asp-format="{0:HH:mm}" />
+                            <div id="saatler" class="d-flex flex-wrap gap-2"></div>
+                            <div id="saatBilgi" class="form-text">Saatleri görmek için hizmet, veteriner ve tarih seçin.</div>
                             <span asp-validation-for="Saat" class="text-danger small"></span>
                         </div>
                         <div id="mesaiBilgi" class="form-text mb-3"></div>
@@ -123,13 +125,59 @@
                 ". Bu hizmet " + sure + " dakika sürüyor.");
         }
 
+        function saatleriGetir() {
+            var hizmetId = $("#HizmetId").val();
+            var veterinerId = $("#VeterinerId").val();
+            var tarih = $("#Tarih").val();
+            var secili = $("#Saat").val();
+            $("#saatler").empty();
+
+            if (!hizmetId || !veterinerId || !tarih) {
+                $("#Saat").val("");
+                $("#saatBilgi").text("Saatleri görmek için hizmet, veteriner ve tarih seçin.");
+                return;
+            }
+
+            $("#saatBilgi").text("Uygun saatler yükleniyor...");
+            $.getJSON("@Url.Action("BosSaatler")", { hizmetId: hizmetId, veterinerId: veterinerId, tarih: tarih }, function (saatler) {
+                $("#saatler").empty();
+                if (saatler.length === 0) {
+                    $("#Saat").val("");
+                    $("#saatBilgi").text("Bu gün için uygun saat kalmadı. Başka bir tarih veya veteriner seçin.");
+                    return;
+                }
+                if (saatler.indexOf(secili) < 0) {
+                    $("#Saat").val("");
+                }
+                $.each(saatler, function (i, saat) {
+                    var buton = $('<button type="button" class="btn btn-sm btn-outline-primary saat-buton"></button>').text(saat);
+                    if (saat === $("#Saat").val()) buton.addClass("active");
+                    $("#saatler").append(buton);
+                });
+                $("#saatBilgi").text("Bir saat seçin.");
+            });
+        }
+
+        $("#saatler").on("click", ".saat-buton", function () {
+            $(".saat-buton").removeClass("active");
+            $(this).addClass("active");
+            $("#Saat").val($(this).text());
+            $("#saatBilgi").text("Seçilen saat: " + $(this).text());
+        });
+
         $("#HizmetId").on("change", function () {
             veterinerleriFiltrele();
             mesaiGuncelle();
+            saatleriGetir();
         });
-        $("#VeterinerId").on("change", mesaiGuncelle);
+        $("#VeterinerId").on("change", function () {
+            mesaiGuncelle();
+            saatleriGetir();
+        });
+        $("#Tarih").on("change", saatleriGetir);
 
         veterinerleriFiltrele();
         mesaiGuncelle();
+        saatleriGetir();
     </script>
 }

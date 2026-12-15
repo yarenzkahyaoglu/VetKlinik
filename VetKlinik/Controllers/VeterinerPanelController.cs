@@ -6,6 +6,7 @@ using VetKlinik.Core.Constants;
 using VetKlinik.Core.Entities;
 using VetKlinik.Core.Enums;
 using VetKlinik.Data;
+using VetKlinik.Web.Models;
 
 namespace VetKlinik.Web.Controllers;
 
@@ -51,6 +52,32 @@ public class VeterinerPanelController(AppDbContext db, UserManager<AppUser> user
         ViewBag.BugunSayisi = await Randevularim().CountAsync(r => r.Tarih >= bugun && r.Tarih < yarin
                                                                    && r.Durum == RandevuDurumu.Onaylandi);
         return View(randevular);
+    }
+
+    public async Task<IActionResult> Takvim(DateOnly? hafta)
+    {
+        var veteriner = await db.Veterinerler.FirstOrDefaultAsync(v => v.UserId == KullaniciId);
+        if (veteriner is null)
+            return View("KayitYok");
+
+        var haftaBasi = TakvimViewModel.PazartesiBul(hafta ?? DateOnly.FromDateTime(DateTime.Today));
+        var baslangic = haftaBasi.ToDateTime(TimeOnly.MinValue);
+        var bitis = baslangic.AddDays(7);
+
+        var model = new TakvimViewModel
+        {
+            HaftaBasi = haftaBasi,
+            DetayAction = nameof(Detay),
+            Randevular = await Randevularim()
+                .Where(r => r.Tarih >= baslangic && r.Tarih < bitis
+                            && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi)
+                .ToListAsync()
+        };
+        model.SaatleriAyarla(veteriner.MesaiBaslangic.Hour,
+            veteriner.MesaiBitis.Minute > 0 ? veteriner.MesaiBitis.Hour + 1 : veteriner.MesaiBitis.Hour);
+
+        ViewBag.Veteriner = veteriner;
+        return View(model);
     }
 
     public async Task<IActionResult> Detay(int id)

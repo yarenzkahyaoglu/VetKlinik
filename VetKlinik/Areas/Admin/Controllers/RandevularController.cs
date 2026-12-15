@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Core.Constants;
 using VetKlinik.Core.Enums;
 using VetKlinik.Data;
+using VetKlinik.Web.Models;
 
 namespace VetKlinik.Web.Areas.Admin.Controllers;
 
@@ -28,5 +29,40 @@ public class RandevularController(AppDbContext db) : Controller
         ViewBag.VeterinerId = veterinerId;
         ViewBag.Durum = durum;
         return View(await sorgu.OrderByDescending(r => r.Tarih).ToListAsync());
+    }
+
+    public async Task<IActionResult> Takvim(DateOnly? hafta, int? veterinerId)
+    {
+        var haftaBasi = TakvimViewModel.PazartesiBul(hafta ?? DateOnly.FromDateTime(DateTime.Today));
+        var baslangic = haftaBasi.ToDateTime(TimeOnly.MinValue);
+        var bitis = baslangic.AddDays(7);
+
+        var sorgu = db.Randevular
+            .Include(r => r.EvcilHayvan)
+            .Include(r => r.Veteriner)
+            .Include(r => r.Hizmet)
+            .Where(r => r.Tarih >= baslangic && r.Tarih < bitis
+                        && r.Durum != RandevuDurumu.Reddedildi && r.Durum != RandevuDurumu.IptalEdildi);
+        if (veterinerId is not null)
+            sorgu = sorgu.Where(r => r.VeterinerId == veterinerId);
+
+        var veterinerler = await db.Veterinerler.OrderBy(v => v.AdSoyad).ToListAsync();
+        var mesailer = veterinerler.Where(v => veterinerId is null || v.Id == veterinerId).ToList();
+
+        var model = new TakvimViewModel
+        {
+            HaftaBasi = haftaBasi,
+            VeterinerGoster = veterinerId is null,
+            Randevular = await sorgu.ToListAsync()
+        };
+        if (veterinerId is not null)
+            model.RotaDegerleri["veterinerId"] = veterinerId.Value.ToString();
+        model.SaatleriAyarla(
+            mesailer.Count > 0 ? mesailer.Min(v => v.MesaiBaslangic.Hour) : 9,
+            mesailer.Count > 0 ? mesailer.Max(v => v.MesaiBitis.Minute > 0 ? v.MesaiBitis.Hour + 1 : v.MesaiBitis.Hour) : 17);
+
+        ViewBag.Veterinerler = veterinerler;
+        ViewBag.VeterinerId = veterinerId;
+        return View(model);
     }
 }
