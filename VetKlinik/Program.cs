@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using VetKlinik.Core.Entities;
 using VetKlinik.Data;
 using VetKlinik.Data.Seed;
+using VetKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,7 +25,25 @@ builder.Services.ConfigureApplicationCookie(o =>
 {
     o.LoginPath = "/";
     o.AccessDeniedPath = "/Account/Yetkisiz";
+    o.Events.OnRedirectToLogin = c =>
+    {
+        if (c.Request.Path.StartsWithSegments("/api"))
+            c.Response.StatusCode = StatusCodes.Status401Unauthorized;
+        else
+            c.Response.Redirect(c.RedirectUri);
+        return Task.CompletedTask;
+    };
+    o.Events.OnRedirectToAccessDenied = c =>
+    {
+        if (c.Request.Path.StartsWithSegments("/api"))
+            c.Response.StatusCode = StatusCodes.Status403Forbidden;
+        else
+            c.Response.Redirect(c.RedirectUri);
+        return Task.CompletedTask;
+    };
 });
+
+builder.Services.AddScoped<UygunlukServisi>();
 
 builder.Services.AddControllersWithViews();
 
