@@ -277,6 +277,18 @@ namespace VetKlinik.Data.Migrations
                         .HasPrecision(5, 2)
                         .HasColumnType("TEXT");
 
+                    b.Property<string>("KunyeIletisim")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KunyeKodu")
+                        .HasMaxLength(32)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("KunyeNotu")
+                        .HasMaxLength(300)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("SahipId")
                         .IsRequired()
                         .HasColumnType("TEXT");
@@ -287,6 +299,9 @@ namespace VetKlinik.Data.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("KunyeKodu")
+                        .IsUnique();
 
                     b.HasIndex("SahipId");
 
@@ -322,6 +337,9 @@ namespace VetKlinik.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<bool>("AsistanlaAlindi")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int>("Durum")
                         .HasColumnType("INTEGER");
 
@@ -331,9 +349,16 @@ namespace VetKlinik.Data.Migrations
                     b.Property<int>("HizmetId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal?>("Kilo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("MuayeneNotu")
                         .HasMaxLength(2000)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("Puan")
+                        .HasColumnType("INTEGER");
 
                     b.Property<DateTime>("Tarih")
                         .HasColumnType("TEXT");

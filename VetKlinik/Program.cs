@@ -1,8 +1,15 @@
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using ModelContextProtocol;
+using VetKlinik.Core.Constants;
 using VetKlinik.Core.Entities;
 using VetKlinik.Data;
 using VetKlinik.Data.Seed;
+using VetKlinik.Web.Mcp;
 using VetKlinik.Web.Services;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -45,7 +52,23 @@ builder.Services.ConfigureApplicationCookie(o =>
 
 builder.Services.AddScoped<UygunlukServisi>();
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpAnahtarDogrulama>(McpAnahtarDogrulama.Sema, null);
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddMcpServer()
+    .WithHttpTransport()
+    .WithTools<KlinikAraclari>(new JsonSerializerOptions(McpJsonUtilities.DefaultOptions)
+    {
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+    });
+
+builder.Services.AddControllersWithViews(o =>
+{
+    o.ModelBindingMessageProvider.SetValueMustBeANumberAccessor(alan => $"{alan} alanına geçerli bir sayı girin.");
+    o.ModelBindingMessageProvider.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"'{deger}' değeri {alan} için geçerli değil.");
+    o.ModelBindingMessageProvider.SetValueIsInvalidAccessor(deger => $"'{deger}' değeri geçerli değil.");
+    o.ModelBindingMessageProvider.SetValueMustNotBeNullAccessor(deger => "Bu alan boş bırakılamaz.");
+});
 
 var app = builder.Build();
 
@@ -66,5 +89,10 @@ app.UseAuthorization();
 
 app.MapControllerRoute("areas", "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
 app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");
+app.MapMcp("/mcp").RequireAuthorization(new AuthorizeAttribute
+{
+    AuthenticationSchemes = McpAnahtarDogrulama.Sema,
+    Roles = Roller.Uye
+});
 
 app.Run();

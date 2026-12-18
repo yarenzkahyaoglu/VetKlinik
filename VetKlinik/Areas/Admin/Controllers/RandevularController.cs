@@ -31,6 +31,53 @@ public class RandevularController(AppDbContext db) : Controller
         return View(await sorgu.OrderByDescending(r => r.Tarih).ToListAsync());
     }
 
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Onayla(int id)
+    {
+        var randevu = await db.Randevular.FindAsync(id);
+        if (randevu is null)
+            return NotFound();
+
+        if (randevu.Durum != RandevuDurumu.Bekliyor)
+        {
+            TempData["Hata"] = "Sadece onay bekleyen randevular onaylanabilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        randevu.Durum = RandevuDurumu.Onaylandi;
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = "Randevu onaylandı.";
+        return RedirectToAction(nameof(Index));
+    }
+
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reddet(int id, string? sebep)
+    {
+        var randevu = await db.Randevular.FindAsync(id);
+        if (randevu is null)
+            return NotFound();
+
+        if (string.IsNullOrWhiteSpace(sebep))
+        {
+            TempData["Hata"] = "Reddetmek için sebep yazmalısınız.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        if (randevu.Durum != RandevuDurumu.Bekliyor && randevu.Durum != RandevuDurumu.Onaylandi)
+        {
+            TempData["Hata"] = "Sadece bekleyen veya onaylanmış randevular reddedilebilir.";
+            return RedirectToAction(nameof(Index));
+        }
+
+        randevu.Durum = RandevuDurumu.Reddedildi;
+        randevu.MuayeneNotu = sebep.Trim();
+        await db.SaveChangesAsync();
+        TempData["Mesaj"] = "Randevu reddedildi, sebep üyeye gösterilecek.";
+        return RedirectToAction(nameof(Index));
+    }
+
     public async Task<IActionResult> Takvim(DateOnly? hafta, int? veterinerId)
     {
         var haftaBasi = TakvimViewModel.PazartesiBul(hafta ?? DateOnly.FromDateTime(DateTime.Today));

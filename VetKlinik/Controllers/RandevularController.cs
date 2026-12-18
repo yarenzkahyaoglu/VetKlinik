@@ -114,9 +114,9 @@ public class RandevularController(AppDbContext db, UserManager<AppUser> userMana
         if (randevu is null)
             return NotFound();
 
-        if (randevu.Durum != RandevuDurumu.Bekliyor)
+        if (!IptalEdilebilir(randevu))
         {
-            TempData["Hata"] = "Sadece onay bekleyen randevular iptal edilebilir.";
+            TempData["Hata"] = "Bu randevu iptal edilemez. Onaylanmış randevular en geç 2 saat öncesine kadar iptal edilebilir.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -200,4 +200,8 @@ public class RandevularController(AppDbContext db, UserManager<AppUser> userMana
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
     }
+
+    public static bool IptalEdilebilir(Randevu r) =>
+        r.Durum == RandevuDurumu.Bekliyor
+        || (r.Durum == RandevuDurumu.Onaylandi && r.Tarih > DateTime.Now.AddHours(2));
 }

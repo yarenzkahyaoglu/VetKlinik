@@ -14,6 +14,15 @@ public class Randevu
     [StringLength(2000)]
     public string? MuayeneNotu { get; set; }
 
+    public bool AsistanlaAlindi { get; set; }
+
+    [Range(0.1, 200, ErrorMessage = "Kilo 0,1 ile 200 kg arasında olmalıdır.")]
+    [Display(Name = "Kilo (kg)")]
+    public decimal? Kilo { get; set; }
+
+    [Range(1, 5, ErrorMessage = "Puan 1 ile 5 arasında olmalıdır.")]
+    public int? Puan { get; set; }
+
     public int EvcilHayvanId { get; set; }
     public EvcilHayvan? EvcilHayvan { get; set; }
 

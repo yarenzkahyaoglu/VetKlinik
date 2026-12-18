@@ -1,35 +1,76 @@
+@model VetKlinik.Web.Models.AcikDurumViewModel
 @{ ViewData["Title"] = "Ana Sayfa"; }
 
-<h1 class="h3 text-center mb-4">VetKlinik'e Hoş Geldiniz</h1>
+<section class="hero">
+    <div class="row align-items-center g-5">
+        <div class="col-12 col-lg-6 kayarak-gel">
+            <span class="ust-yazi"><i class="bi bi-heart-fill"></i> Sakarya VetKlinik</span>
+            <h1>Dostunuzun sağlığı için <span class="vurgu">randevu almak</span> artık çok kolay.</h1>
+            <p class="aciklama mb-4">Evcil hayvanınızı kaydedin, uzman veterinerlerimizden uygun saati seçin, aşı takvimini ve muayene geçmişini tek yerden takip edin.</p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-primary btn-lg" asp-controller="Account" asp-action="Kayit"><i class="bi bi-calendar-plus"></i> Hemen kayıt ol</a>
+                <a class="btn btn-outline-secondary btn-lg" asp-controller="Veterinerlerimiz" asp-action="Index">Veterinerlerimiz</a>
+            </div>
+        </div>
+        <div class="col-12 col-lg-6">
+            <div class="hero-sahne" aria-hidden="true">
+                <span class="hero-daire bir"></span>
+                <span class="hero-daire iki"></span>
+                <span class="hero-daire uc"></span>
+                <svg class="hero-pati" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="9" r="1.8" /><circle cx="11" cy="5.5" r="1.8" /><circle cx="16" cy="6" r="1.8" /><circle cx="19" cy="10.5" r="1.8" /><path d="M8.5 17.5c0-3 2.2-5.5 4.5-5.5s4.5 2.5 4.5 5.5c0 1.8-1.5 2.5-3 2.2-1-.2-2-.2-3 0-1.5.3-3-.4-3-2.2z" /></svg>
+                <div class="hero-kart sol">
+                    <span class="ikon-kutu ikon-seftali"><i class="bi bi-shield-check"></i></span>
+                    <span><strong>Aşı hatırlatma</strong><br /><span class="text-muted small">Tarihi yaklaşınca haber verir</span></span>
+                </div>
+                <div class="hero-kart sag">
+                    <span class="ikon-kutu ikon-leylak"><i class="bi bi-clock"></i></span>
+                    <span><strong>Çakışmasız randevu</strong><br /><span class="text-muted small">Sadece boş saatler gösterilir</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
 
-<div class="row g-4 justify-content-center">
+<partial name="_AcikDurum" model="Model" />
+
+<h2 class="h3 mt-5 mb-1">Nasıl devam etmek istersiniz?</h2>
+<p class="text-muted mb-4">Rolünüzü seçerek giriş yapın.</p>
+
+<div class="row g-4">
     <div class="col-12 col-md-4">
-        <a class="card giris-kart h-100 shadow-sm text-center text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Veteriner">
-            <div class="card-body">
-                <i class="bi bi-heart-pulse fs-1 text-primary"></i>
-                <h2 class="h5 mt-2">Veteriner Girişi</h2>
-                <p class="text-muted mb-0">Randevularınızı ve muayenelerinizi yönetin.</p>
+        <a class="card giris-kart h-100 text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Uye">
+            <div class="card-body p-4 d-flex flex-column gap-2">
+                <span class="ikon-kutu ikon-seftali mb-2"><i class="bi bi-house-heart"></i></span>
+                <h3 class="h4 mb-0">Hayvan Sahibi</h3>
+                <p class="text-muted mb-2">Dostunuzu kaydedin, uygun saati seçin, aşı takvimini görün.</p>
+                <span class="devam-ok mt-auto">Hayvan sahibi girişi <i class="bi bi-arrow-right"></i></span>
             </div>
         </a>
     </div>
 
     <div class="col-12 col-md-4">
-        <a class="card giris-kart h-100 shadow-sm text-center text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Uye">
-            <div class="card-body">
-                <i class="bi bi-person-heart fs-1 text-success"></i>
-                <h2 class="h5 mt-2">Hayvan Sahibi Girişi</h2>
-                <p class="text-muted mb-0">Evcil hayvanlarınızı ve randevularınızı takip edin.</p>
+        <a class="card giris-kart h-100 text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Veteriner">
+            <div class="card-body p-4 d-flex flex-column gap-2">
+                <span class="ikon-kutu ikon-gul mb-2"><i class="bi bi-heart-pulse"></i></span>
+                <h3 class="h4 mb-0">Veteriner</h3>
+                <p class="text-muted mb-2">Takviminizi, randevularınızı ve muayene notlarınızı yönetin.</p>
+                <span class="devam-ok mt-auto">Veteriner girişi <i class="bi bi-arrow-right"></i></span>
             </div>
         </a>
     </div>
 
     <div class="col-12 col-md-4">
-        <a class="card giris-kart h-100 shadow-sm text-center text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Admin">
-            <div class="card-body">
-                <i class="bi bi-shield-lock fs-1 text-dark"></i>
-                <h2 class="h5 mt-2">Admin Girişi</h2>
-                <p class="text-muted mb-0">Hizmetleri, veterinerleri ve randevuları yönetin.</p>
+        <a class="card giris-kart h-100 text-decoration-none text-reset" asp-controller="Account" asp-action="Giris" asp-route-rol="Admin">
+            <div class="card-body p-4 d-flex flex-column gap-2">
+                <span class="ikon-kutu ikon-leylak mb-2"><i class="bi bi-shield-lock"></i></span>
+                <h3 class="h4 mb-0">Admin</h3>
+                <p class="text-muted mb-2">Hizmetleri, veterinerleri ve kliniğin tüm randevularını yönetin.</p>
+                <span class="devam-ok mt-auto">Admin girişi <i class="bi bi-arrow-right"></i></span>
             </div>
         </a>
     </div>
 </div>
+
+<p class="text-center mt-4">
+    Hayvan sahibi misiniz? Hesabınız yoksa <a asp-controller="Account" asp-action="Kayit">hemen kayıt olun</a>.
+</p>

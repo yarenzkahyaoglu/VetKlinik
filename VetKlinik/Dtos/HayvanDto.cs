@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace VetKlinik.Web.Dtos;
 
 public class HayvanDto
@@ -25,4 +27,16 @@ public class AsiGecmisiDto
     public string HayvanAdi { get; set; } = "";
     public string Tur { get; set; } = "";
     public List<AsiDto> Asilar { get; set; } = new();
+}
+
+public class AsiEkleDto
+{
+    [Required(ErrorMessage = "Aşı adı zorunludur.")]
+    [StringLength(80, ErrorMessage = "Aşı adı en fazla 80 karakter olabilir.")]
+    public string AsiAdi { get; set; } = "";
+
+    [Required(ErrorMessage = "Yapıldığı tarih zorunludur.")]
+    public DateOnly? YapildigiTarih { get; set; }
+
+    public DateOnly? SonrakiDozTarihi { get; set; }
 }

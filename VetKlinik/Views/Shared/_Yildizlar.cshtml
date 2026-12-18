@@ -1,0 +1,8 @@
+@model double
+@{ var dolu = (int)Math.Round(Model); }
+<span class="text-warning text-nowrap">
+    @for (var i = 1; i <= 5; i++)
+    {
+        <i class="bi @(i <= dolu ? "bi-star-fill" : "bi-star")"></i>
+    }
+</span>

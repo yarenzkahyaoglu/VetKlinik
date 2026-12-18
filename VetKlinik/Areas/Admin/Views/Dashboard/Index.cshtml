@@ -5,50 +5,50 @@
 
 <div class="row g-3 mt-2">
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card h-100 shadow-sm border-0 bg-primary-subtle">
+        <div class="card ozet-kart h-100 shadow-sm border-0 bg-primary-subtle">
             <div class="card-body">
                 <div class="text-muted small"><i class="bi bi-people"></i> Üyeler</div>
-                <div class="fs-3 fw-bold">@Model.UyeSayisi</div>
+                <div class="fs-2 sayac">@Model.UyeSayisi</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card h-100 shadow-sm border-0 bg-info-subtle">
+        <div class="card ozet-kart h-100 shadow-sm border-0 bg-info-subtle">
             <div class="card-body">
                 <div class="text-muted small"><i class="bi bi-person-badge"></i> Veterinerler</div>
-                <div class="fs-3 fw-bold">@Model.VeterinerSayisi</div>
+                <div class="fs-2 sayac">@Model.VeterinerSayisi</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card h-100 shadow-sm border-0 bg-success-subtle">
+        <div class="card ozet-kart h-100 shadow-sm border-0 bg-success-subtle">
             <div class="card-body">
                 <div class="text-muted small"><i class="bi bi-heart"></i> Evcil Hayvanlar</div>
-                <div class="fs-3 fw-bold">@Model.EvcilHayvanSayisi</div>
+                <div class="fs-2 sayac">@Model.EvcilHayvanSayisi</div>
             </div>
         </div>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <a asp-controller="Randevular" asp-action="Takvim" class="card h-100 shadow-sm border-0 bg-secondary-subtle text-decoration-none text-reset">
+        <a asp-controller="Randevular" asp-action="Takvim" class="card ozet-kart h-100 shadow-sm border-0 bg-secondary-subtle text-decoration-none text-reset">
             <div class="card-body">
                 <div class="text-muted small"><i class="bi bi-calendar-day"></i> Bugünkü Randevular</div>
-                <div class="fs-3 fw-bold">@Model.BugunkuRandevuSayisi</div>
+                <div class="fs-2 sayac">@Model.BugunkuRandevuSayisi</div>
             </div>
         </a>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <a asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor" class="card h-100 shadow-sm border-0 bg-warning-subtle text-decoration-none text-reset">
+        <a asp-controller="Randevular" asp-action="Index" asp-route-durum="Bekliyor" class="card ozet-kart h-100 shadow-sm border-0 bg-warning-subtle text-decoration-none text-reset">
             <div class="card-body">
                 <div class="text-muted small"><i class="bi bi-hourglass-split"></i> Onay Bekleyen</div>
-                <div class="fs-3 fw-bold">@Model.BekleyenRandevuSayisi</div>
+                <div class="fs-2 sayac">@Model.BekleyenRandevuSayisi</div>
             </div>
         </a>
     </div>
     <div class="col-6 col-md-4 col-xl-2">
-        <div class="card h-100 shadow-sm border-0 bg-danger-subtle">
+        <div class="card ozet-kart h-100 shadow-sm border-0 bg-danger-subtle">
             <div class="card-body">
                 <div class="text-muted small"><i class="bi bi-cash-coin"></i> Bu Ayın Cirosu</div>
-                <div class="fs-3 fw-bold">@Model.BuAyinCirosu.ToString("N0") ₺</div>
+                <div class="fs-2 sayac">@Model.BuAyinCirosu.ToString("N0") ₺</div>
             </div>
         </div>
     </div>

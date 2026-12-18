@@ -1,0 +1,132 @@
+@model VetKlinik.Core.Entities.EvcilHayvan
+@using VetKlinik.Core.Enums
+@{
+    ViewData["Title"] = Model.Ad + " - Pati Karnesi";
+    var muayeneler = Model.Randevular
+        .Where(r => r.Durum == RandevuDurumu.Tamamlandi)
+        .OrderByDescending(r => r.Tarih)
+        .ToList();
+    var yaklasanlar = Model.Randevular
+        .Where(r => r.Tarih >= DateTime.Now && (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi))
+        .OrderBy(r => r.Tarih)
+        .ToList();
+    var yas = DateTime.Today.Year - Model.DogumTarihi.Year;
+    if (DateOnly.FromDateTime(DateTime.Today) < Model.DogumTarihi.AddYears(yas))
+        yas--;
+}
+
+<style>
+    @@media print {
+        nav, .yazdirma { display: none !important; }
+        body { background: #fff; }
+        .card { box-shadow: none !important; border: 1px solid #ccc; }
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-3 yazdirma">
+    <a asp-controller="EvcilHayvanlar" asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Hayvana dön</a>
+    <button type="button" class="btn btn-primary" onclick="window.print()"><i class="bi bi-printer"></i> Yazdır</button>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body p-4">
+        <div class="d-flex justify-content-between align-items-start">
+            <div>
+                <h1 class="h3 mb-1"><i class="bi bi-journal-medical text-primary"></i> Pati Karnesi</h1>
+                <p class="text-muted mb-0">VetKlinik · @DateTime.Today.ToString("dd.MM.yyyy") tarihinde oluşturuldu</p>
+            </div>
+            <span class="fs-1">🐾</span>
+        </div>
+        <hr />
+        <dl class="row mb-0">
+            <dt class="col-sm-3">Adı</dt>
+            <dd class="col-sm-9">@Model.Ad</dd>
+            <dt class="col-sm-3">Türü / Irkı</dt>
+            <dd class="col-sm-9">@Model.Tur@(string.IsNullOrWhiteSpace(Model.Irk) ? "" : " / " + Model.Irk)</dd>
+            <dt class="col-sm-3">Doğum Tarihi</dt>
+            <dd class="col-sm-9">@Model.DogumTarihi.ToString("dd.MM.yyyy") (@yas yaşında)</dd>
+            <dt class="col-sm-3">Kilo</dt>
+            <dd class="col-sm-9">@Model.Kilo.ToString("0.##") kg</dd>
+            <dt class="col-sm-3">Sahibi</dt>
+            <dd class="col-sm-9 mb-0">@Model.Sahip?.AdSoyad</dd>
+        </dl>
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Aşılar</h2>
+        @if (Model.AsiKayitlari.Count == 0)
+        {
+            <p class="text-muted mb-0">Aşı kaydı yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var a in Model.AsiKayitlari.OrderByDescending(a => a.YapildigiTarih))
+                    {
+                        <tr>
+                            <td>@a.AsiAdi</td>
+                            <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                            <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Muayene Geçmişi</h2>
+        @if (muayeneler.Count == 0)
+        {
+            <p class="text-muted mb-0">Tamamlanmış muayene yok.</p>
+        }
+        else
+        {
+            @foreach (var r in muayeneler)
+            {
+                <div class="border-start border-3 border-primary ps-3 mb-3">
+                    <div class="fw-semibold">@r.Tarih.ToString("dd.MM.yyyy") · @r.Hizmet!.Ad</div>
+                    <div class="text-muted small">@r.Veteriner!.AdSoyad</div>
+                    <div>@r.MuayeneNotu</div>
+                </div>
+            }
+        }
+    </div>
+</div>
+
+<div class="card shadow-sm">
+    <div class="card-body p-4">
+        <h2 class="h5 mb-3">Yaklaşan Randevular</h2>
+        @if (yaklasanlar.Count == 0)
+        {
+            <p class="text-muted mb-0">Yaklaşan randevu yok.</p>
+        }
+        else
+        {
+            <table class="table table-sm mb-0">
+                <thead>
+                    <tr><th>Tarih</th><th>Hizmet</th><th>Veteriner</th><th>Durum</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var r in yaklasanlar)
+                    {
+                        <tr>
+                            <td>@r.Tarih.ToString("dd.MM.yyyy HH:mm")</td>
+                            <td>@r.Hizmet!.Ad</td>
+                            <td>@r.Veteriner!.AdSoyad</td>
+                            <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+    </div>
+</div>

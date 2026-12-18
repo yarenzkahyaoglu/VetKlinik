@@ -23,7 +23,7 @@
                     <dt class="col-5">Hizmet</dt>
                     <dd class="col-7">@Model.Hizmet.Ad (@Model.Hizmet.SureDakika dk)</dd>
                     <dt class="col-5">Durum</dt>
-                    <dd class="col-7"><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="Model.Durum" /></dd>
+                    <dd class="col-7"><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="Model.Durum" /><partial name="~/Views/Randevular/_AsistanRozeti.cshtml" model="Model.AsistanlaAlindi" /></dd>
                     <dt class="col-5">Evcil Hayvan</dt>
                     <dd class="col-7">@Model.EvcilHayvan!.Ad (@Model.EvcilHayvan.Tur@(string.IsNullOrWhiteSpace(Model.EvcilHayvan.Irk) ? "" : ", " + Model.EvcilHayvan.Irk))</dd>
                     <dt class="col-5">Doğum Tarihi / Kilo</dt>
@@ -32,6 +32,11 @@
                     <dd class="col-7">@Model.EvcilHayvan.Sahip?.AdSoyad <span class="text-muted">(@Model.EvcilHayvan.Sahip?.Email)</span></dd>
                     <dt class="col-5">Muayene Notu</dt>
                     <dd class="col-7">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+                    @if (Model.Kilo is not null)
+                    {
+                        <dt class="col-5">Ölçülen Kilo</dt>
+                        <dd class="col-7">@Model.Kilo.Value.ToString("0.##") kg</dd>
+                    }
                 </dl>
 
                 @if (Model.Durum == RandevuDurumu.Bekliyor)
@@ -47,13 +52,7 @@
 
                 @if (Model.Durum == RandevuDurumu.Onaylandi)
                 {
-                    <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
-                        <div class="mb-3">
-                            <label for="muayeneNotu" class="form-label">Muayene Notu</label>
-                            <textarea id="muayeneNotu" name="muayeneNotu" class="form-control" rows="5" maxlength="2000" required></textarea>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Notu kaydet ve tamamla</button>
-                    </form>
+                    <partial name="_TamamlaFormu" model="new VetKlinik.Web.Models.MuayeneTamamlaViewModel { RandevuId = Model.Id }" />
                 }
 
                 <a asp-action="Index" class="btn btn-outline-secondary mt-3">Listeye dön</a>
@@ -89,3 +88,7 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

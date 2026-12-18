@@ -63,4 +63,38 @@ public class HayvanApiController(AppDbContext db, UserManager<AppUser> userManag
 
         return new AsiGecmisiDto { HayvanId = hayvan.Id, HayvanAdi = hayvan.Ad, Tur = hayvan.Tur, Asilar = asilar };
     }
+
+    [HttpPost("{id:int}/asilar")]
+    public async Task<ActionResult<AsiDto>> AsiEkle(int id, AsiEkleDto dto)
+    {
+        var hayvan = await db.EvcilHayvanlar.FirstOrDefaultAsync(e => e.Id == id && e.SahipId == KullaniciId);
+        if (hayvan is null)
+            return NotFound(new { mesaj = "Bu id ile size ait bir evcil hayvan bulunamadı." });
+
+        var bugun = DateOnly.FromDateTime(DateTime.Today);
+        if (dto.YapildigiTarih > bugun)
+            return BadRequest(new { mesaj = "Yapıldığı tarih bugünden sonra olamaz." });
+        if (dto.SonrakiDozTarihi is not null && dto.SonrakiDozTarihi <= dto.YapildigiTarih)
+            return BadRequest(new { mesaj = "Sonraki doz tarihi, yapıldığı tarihten sonra olmalıdır." });
+
+        var asi = new AsiKaydi
+        {
+            AsiAdi = dto.AsiAdi.Trim(),
+            YapildigiTarih = dto.YapildigiTarih!.Value,
+            SonrakiDozTarihi = dto.SonrakiDozTarihi,
+            EvcilHayvanId = hayvan.Id
+        };
+        db.AsiKayitlari.Add(asi);
+        await db.SaveChangesAsync();
+
+        var sonuc = new AsiDto
+        {
+            Id = asi.Id,
+            AsiAdi = asi.AsiAdi,
+            YapildigiTarih = asi.YapildigiTarih,
+            SonrakiDozTarihi = asi.SonrakiDozTarihi,
+            DozuGecti = asi.SonrakiDozTarihi is not null && asi.SonrakiDozTarihi < bugun
+        };
+        return CreatedAtAction(nameof(AsiGecmisi), new { id = hayvan.Id }, sonuc);
+    }
 }

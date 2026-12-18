@@ -24,9 +24,19 @@ public class EvcilHayvan
     [Display(Name = "Doğum Tarihi")]
     public DateOnly DogumTarihi { get; set; }
 
+    [Required(ErrorMessage = "Kilo zorunludur.")]
     [Range(0.1, 200, ErrorMessage = "Kilo 0,1 ile 200 kg arasında olmalıdır.")]
     [Display(Name = "Kilo (kg)")]
     public decimal Kilo { get; set; }
+
+    [StringLength(32)]
+    public string? KunyeKodu { get; set; }
+
+    [StringLength(100)]
+    public string? KunyeIletisim { get; set; }
+
+    [StringLength(300)]
+    public string? KunyeNotu { get; set; }
 
     public string SahipId { get; set; } = "";
     public AppUser? Sahip { get; set; }

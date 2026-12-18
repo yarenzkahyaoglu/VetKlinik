@@ -4,6 +4,15 @@
 
 <div class="row justify-content-center">
     <div class="col-12 col-md-8 col-lg-6">
+        @if (TempData["Mesaj"] is string mesaj)
+        {
+            <div class="alert alert-success">@mesaj</div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger">@hata</div>
+        }
+
         <div class="card shadow-sm">
             <div class="card-body p-4">
                 <h1 class="h4 mb-4">Randevu Detayı</h1>
@@ -21,10 +30,40 @@
                     <dd class="col-7"><partial name="_DurumRozeti" model="Model.Durum" /></dd>
                     <dt class="col-5">Muayene Notu</dt>
                     <dd class="col-7">@(string.IsNullOrWhiteSpace(Model.MuayeneNotu) ? "-" : Model.MuayeneNotu)</dd>
+                    @if (Model.Puan is not null)
+                    {
+                        <dt class="col-5">Puanınız</dt>
+                        <dd class="col-7"><partial name="_Yildizlar" model="(double)Model.Puan.Value" /></dd>
+                    }
                 </dl>
 
-                <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+                @if (Model.Durum == RandevuDurumu.Tamamlandi && Model.Puan is null)
+                {
+                    <form asp-controller="Puanlar" asp-action="Ver" asp-route-id="@Model.Id" method="post" class="border rounded p-3 mb-4">
+                        <p class="mb-2">@Model.Veteriner.AdSoyad ile muayenenizi nasıl buldunuz?</p>
+                        @for (var i = 1; i <= 5; i++)
+                        {
+                            <button type="submit" name="puan" value="@i" class="btn btn-outline-warning btn-sm" title="@i yıldız">
+                                @i <i class="bi bi-star-fill"></i>
+                            </button>
+                        }
+                    </form>
+                }
+
                 @if (Model.Durum == RandevuDurumu.Bekliyor)
+                {
+                    <div class="alert alert-light border small">Randevunuz veterinerin onayını bekliyor. Onaylandığında durum "Onaylandı" olur.</div>
+                }
+                @if (Model.Durum == RandevuDurumu.Reddedildi)
+                {
+                    <div class="alert alert-light border small">
+                        Veteriner bu saati uygun bulmadı. Başka bir saat veya veteriner için
+                        <a asp-action="Al">yeni randevu alabilirsiniz</a>.
+                    </div>
+                }
+
+                <a asp-action="Index" class="btn btn-outline-secondary">Listeye dön</a>
+                @if (VetKlinik.Web.Controllers.RandevularController.IptalEdilebilir(Model))
                 {
                     <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" class="d-inline"
                           onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">

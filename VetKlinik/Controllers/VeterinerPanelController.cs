@@ -133,7 +133,7 @@ public class VeterinerPanelController(AppDbContext db, UserManager<AppUser> user
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Tamamla(int id, string? muayeneNotu)
+    public async Task<IActionResult> Tamamla(int id, MuayeneTamamlaViewModel model)
     {
         var randevu = await Randevularim().FirstOrDefaultAsync(r => r.Id == id);
         if (randevu is null)
@@ -145,19 +145,17 @@ public class VeterinerPanelController(AppDbContext db, UserManager<AppUser> user
             return RedirectToAction(nameof(Detay), new { id });
         }
 
-        if (string.IsNullOrWhiteSpace(muayeneNotu))
+        if (!ModelState.IsValid)
         {
-            TempData["Hata"] = "Randevuyu tamamlamak için muayene notu yazmalısınız.";
+            TempData["Hata"] = ModelState.Values.SelectMany(v => v.Errors).First().ErrorMessage;
             return RedirectToAction(nameof(Detay), new { id });
         }
 
-        if (muayeneNotu.Length > 2000)
-        {
-            TempData["Hata"] = "Muayene notu en fazla 2000 karakter olabilir.";
-            return RedirectToAction(nameof(Detay), new { id });
-        }
+        randevu.MuayeneNotu = model.MuayeneNotu!.Trim();
+        randevu.Kilo = model.Kilo;
+        if (model.Kilo is not null)
+            randevu.EvcilHayvan!.Kilo = model.Kilo.Value;
 
-        randevu.MuayeneNotu = muayeneNotu.Trim();
         randevu.Durum = RandevuDurumu.Tamamlandi;
         await db.SaveChangesAsync();
         TempData["Mesaj"] = "Muayene notu kaydedildi, randevu tamamlandı.";

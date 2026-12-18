@@ -22,6 +22,8 @@ public class AppDbContext : IdentityDbContext<AppUser>
 
         builder.Entity<Hizmet>().Property(h => h.Ucret).HasPrecision(10, 2);
         builder.Entity<EvcilHayvan>().Property(e => e.Kilo).HasPrecision(5, 2);
+        builder.Entity<Randevu>().Property(r => r.Kilo).HasPrecision(5, 2);
+        builder.Entity<EvcilHayvan>().HasIndex(e => e.KunyeKodu).IsUnique();
 
         builder.Entity<EvcilHayvan>()
             .HasOne(e => e.Sahip)

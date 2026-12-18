@@ -33,6 +33,10 @@ public class EvcilHayvanlarController(AppDbContext db, UserManager<AppUser> user
         if (hayvan is null)
             return NotFound();
 
+        ViewBag.KiloOlcumleri = await db.Randevular
+            .Where(r => r.EvcilHayvanId == id && r.Kilo != null)
+            .OrderBy(r => r.Tarih)
+            .ToListAsync();
         return View(hayvan);
     }
 

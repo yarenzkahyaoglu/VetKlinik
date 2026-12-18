@@ -23,7 +23,14 @@
 {
     <div class="alert alert-info">Henüz randevunuz yok.</div>
 }
-else
+@if (Model.Any(r => r.Durum == RandevuDurumu.Bekliyor))
+{
+    <div class="alert alert-light border small">
+        <i class="bi bi-info-circle"></i> "Onay bekliyor" yazan randevular veterinerin onayını bekliyor. Onaylandığında durum "Onaylandı" olur.
+        Onaylanmış randevuları da saatinden en geç 2 saat öncesine kadar iptal edebilirsiniz.
+    </div>
+}
+@if (Model.Count > 0)
 {
     <table class="table table-hover bg-white shadow-sm align-middle">
         <thead class="table-light">
@@ -46,14 +53,23 @@ else
                     <td>@r.Veteriner!.AdSoyad</td>
                     <td>
                         <partial name="_DurumRozeti" model="r.Durum" />
-                        @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
+                        <partial name="_AsistanRozeti" model="r.AsistanlaAlindi" />
+                        @if (!string.IsNullOrWhiteSpace(r.MuayeneNotu) && r.Durum == RandevuDurumu.Reddedildi)
+                        {
+                            <div class="small text-danger mt-1">Red sebebi: @r.MuayeneNotu</div>
+                        }
+                        else if (!string.IsNullOrWhiteSpace(r.MuayeneNotu))
                         {
                             <div class="small text-muted mt-1">Not: @r.MuayeneNotu</div>
                         }
                     </td>
                     <td class="text-end">
                         <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
-                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        @if (r.Durum == RandevuDurumu.Tamamlandi && r.Puan is null)
+                        {
+                            <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-warning"><i class="bi bi-star"></i> Puanla</a>
+                        }
+                        @if (VetKlinik.Web.Controllers.RandevularController.IptalEdilebilir(r))
                         {
                             <form asp-action="Iptal" asp-route-id="@r.Id" method="post" class="d-inline"
                                   onsubmit="return confirm('Bu randevuyu iptal etmek istediğinize emin misiniz?');">

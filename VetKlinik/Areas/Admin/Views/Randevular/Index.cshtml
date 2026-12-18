@@ -16,6 +16,15 @@
     </div>
 </div>
 
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+@if (TempData["Hata"] is string hata)
+{
+    <div class="alert alert-danger">@hata</div>
+}
+
 <form method="get" asp-action="Index" class="row g-2 mb-3">
     <div class="col-12 col-md-4">
         <select name="veterinerId" class="form-select">
@@ -57,7 +66,8 @@ else
                 <th>Veteriner</th>
                 <th>Hizmet</th>
                 <th>Durum</th>
-                <th>Muayene Notu</th>
+                <th>Not / Red sebebi</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -69,8 +79,23 @@ else
                     <td>@r.EvcilHayvan.Sahip?.AdSoyad</td>
                     <td>@r.Veteriner!.AdSoyad</td>
                     <td>@r.Hizmet!.Ad</td>
-                    <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /></td>
+                    <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /><partial name="~/Views/Randevular/_AsistanRozeti.cshtml" model="r.AsistanlaAlindi" /></td>
                     <td class="small">@(string.IsNullOrWhiteSpace(r.MuayeneNotu) ? "-" : r.MuayeneNotu)</td>
+                    <td style="min-width: 260px">
+                        @if (r.Durum == RandevuDurumu.Bekliyor)
+                        {
+                            <form method="post" asp-action="Onayla" asp-route-id="@r.Id" class="mb-1">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Onayla</button>
+                            </form>
+                        }
+                        @if (r.Durum == RandevuDurumu.Bekliyor || r.Durum == RandevuDurumu.Onaylandi)
+                        {
+                            <form method="post" asp-action="Reddet" asp-route-id="@r.Id" class="d-flex gap-1">
+                                <input name="sebep" class="form-control form-control-sm" placeholder="Red sebebi" required maxlength="500" />
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Reddet</button>
+                            </form>
+                        }
+                    </td>
                 </tr>
             }
         </tbody>

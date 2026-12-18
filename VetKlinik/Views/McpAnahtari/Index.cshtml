@@ -1,0 +1,120 @@
+@{
+    ViewData["Title"] = "Asistan Bağlantısı";
+    var adres = $"{Context.Request.Scheme}://{Context.Request.Host}/mcp";
+    var araclar = new (string Ad, string Aciklama, bool Yazar)[]
+    {
+        ("hizmetleri_listele", "Klinikteki hizmetleri süre ve ücretleriyle listeler.", false),
+        ("uygun_veterinerleri_listele", "Bir hizmet ve tarih için uygun veterinerleri ve boş saatlerini getirir.", false),
+        ("hayvanlarim_ve_asilari", "Evcil hayvanlarınızı ve aşı geçmişlerini getirir.", false),
+        ("randevularim", "Randevularınızı listeler.", false),
+        ("randevu_olustur", "Sizin adınıza randevu talebi oluşturur (veteriner onayı bekler).", true)
+    };
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0"><i class="bi bi-robot"></i> Asistan Bağlantısı</h1>
+    <a asp-controller="HayvanSahibi" asp-action="Index" class="btn btn-outline-secondary">Panele dön</a>
+</div>
+
+<p class="text-muted">
+    Claude gibi bir yapay zekâ asistanını MCP (Model Context Protocol) ile hesabınıza bağlayabilirsiniz.
+    Asistan sadece sizin hayvanlarınızı ve randevularınızı görür.
+</p>
+
+@if (TempData["Mesaj"] is string mesaj)
+{
+    <div class="alert alert-success">@mesaj</div>
+}
+
+@if (TempData["YeniAnahtar"] is string anahtar)
+{
+    <div class="alert alert-warning">
+        <p class="mb-2">Yeni anahtarınız aşağıda. Bu anahtar sadece şimdi gösterilir, bir yere kaydedin.</p>
+        <input type="text" class="form-control font-monospace" value="@anahtar" readonly onclick="this.select()" />
+    </div>
+}
+
+<div class="row g-3">
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">1. Erişim anahtarı</h2>
+                <dl class="row mb-3">
+                    <dt class="col-sm-4">Durum</dt>
+                    <dd class="col-sm-8">
+                        @if (ViewBag.AnahtarVar)
+                        {
+                            <span class="badge text-bg-success">Aktif</span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-secondary">Anahtar yok</span>
+                        }
+                    </dd>
+                    <dt class="col-sm-4">Son kullanım</dt>
+                    <dd class="col-sm-8">@(ViewBag.SonKullanim ?? "Henüz kullanılmadı")</dd>
+                </dl>
+
+                <form asp-action="Olustur" method="post" class="d-inline">
+                    <button type="submit" class="btn btn-primary">
+                        @(ViewBag.AnahtarVar ? "Yeni anahtar üret" : "Anahtar üret")
+                    </button>
+                </form>
+                @if (ViewBag.AnahtarVar)
+                {
+                    <form asp-action="Sil" method="post" class="d-inline">
+                        <button type="submit" class="btn btn-outline-danger">Anahtarı sil</button>
+                    </form>
+                    <p class="small text-muted mt-2 mb-0">Yeni anahtar üretince eskisi geçersiz olur.</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h2 class="h5">2. Asistanı bağlama</h2>
+                <ol class="mb-0">
+                    <li>Asistanınızın MCP ayarlarına yeni bir sunucu ekleyin.</li>
+                    <li>Bağlantı türü: <strong>Streamable HTTP</strong></li>
+                    <li>Adres: <code>@adres</code></li>
+                    <li>Başlık: <code>Authorization: Bearer &lt;anahtarınız&gt;</code></li>
+                    <li>Bağlandıktan sonra asistana örneğin <em>"Boncuk'un aşıları ne zaman?"</em> ya da <em>"Yarın sabah aşı randevusu al"</em> diyebilirsiniz.</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h2 class="h5">3. Asistanın kullanabildiği araçlar</h2>
+                <table class="table table-sm mb-0 align-middle">
+                    <thead>
+                        <tr><th>Araç</th><th>Ne yapar?</th><th>Tür</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in araclar)
+                        {
+                            <tr>
+                                <td><code>@a.Ad</code></td>
+                                <td>@a.Aciklama</td>
+                                <td>
+                                    @if (a.Yazar)
+                                    {
+                                        <span class="badge text-bg-warning">Veri yazar</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge text-bg-light border">Sadece okur</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

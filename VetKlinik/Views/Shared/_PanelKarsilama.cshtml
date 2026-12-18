@@ -5,10 +5,11 @@
 @{
     var kullanici = await UserManager.GetUserAsync(User);
     var ad = string.IsNullOrWhiteSpace(kullanici?.AdSoyad) ? kullanici?.Email : kullanici.AdSoyad;
+    var saat = DateTime.Now.Hour;
+    var selam = saat < 12 ? "Günaydın" : saat < 18 ? "İyi günler" : "İyi akşamlar";
 }
-<div class="card shadow-sm">
-    <div class="card-body p-4">
-        <h1 class="h3">@Model</h1>
-        <p class="mb-0">Hoş geldin, <strong>@ad</strong></p>
-    </div>
+<div class="karsilama">
+    <div class="tarih mb-1">@DateTime.Today.ToString("d MMMM yyyy, dddd", new System.Globalization.CultureInfo("tr-TR"))</div>
+    <h1 class="h2 mb-1">@Model</h1>
+    <p class="mb-0 text-muted">@selam, <strong class="text-body">@ad</strong></p>
 </div>

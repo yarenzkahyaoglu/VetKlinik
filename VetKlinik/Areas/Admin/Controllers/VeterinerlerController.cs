@@ -20,6 +20,14 @@ public class VeterinerlerController(AppDbContext db, UserManager<AppUser> userMa
             .Include(v => v.Hizmetler)
             .OrderBy(v => v.AdSoyad)
             .ToListAsync();
+
+        var puanlar = await db.Randevular
+            .Where(r => r.Puan != null)
+            .Select(r => new { r.VeterinerId, r.Puan })
+            .ToListAsync();
+        ViewBag.Ortalamalar = puanlar
+            .GroupBy(p => p.VeterinerId)
+            .ToDictionary(g => g.Key, g => g.Average(p => p.Puan!.Value));
         return View(veterinerler);
     }
 

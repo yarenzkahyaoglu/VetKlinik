@@ -1,0 +1,43 @@
+@model VetKlinik.Web.Models.AcikDurumViewModel
+
+<div class="card shadow-sm mb-4">
+    <div class="card-body p-4">
+        @if (Model.AcikMi)
+        {
+            <h2 class="h5 mb-3">
+                <span class="badge text-bg-success me-2"><i class="bi bi-circle-fill small"></i> Şu an açığız</span>
+                Mesaide olan veterinerlerimiz
+            </h2>
+            <ul class="list-group list-group-flush">
+                @foreach (var v in Model.Veterinerler)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center flex-wrap gap-2 px-0">
+                        <span>
+                            <strong>@v.AdSoyad</strong>
+                            <span class="text-muted">(@v.Uzmanlik, @v.MesaiBitis.ToString("HH:mm")'e kadar)</span>
+                        </span>
+                        @if (v.IlkBosSaat is not null)
+                        {
+                            <span class="badge text-bg-light border">Bugünün ilk boş saati: @v.IlkBosSaat.Value.ToString("HH:mm") <span class="text-muted">(@v.HizmetAdi)</span></span>
+                        }
+                        else
+                        {
+                            <span class="badge text-bg-light border text-muted">Bugün boş saat kalmadı</span>
+                        }
+                    </li>
+                }
+            </ul>
+            <p class="text-muted small mb-0 mt-2">Randevu almak için hayvan sahibi olarak giriş yapın.</p>
+        }
+        else
+        {
+            <h2 class="h5 mb-1">
+                <span class="badge text-bg-secondary me-2"><i class="bi bi-moon small"></i> Şu an kapalıyız</span>
+            </h2>
+            @if (Model.SonrakiAcilis is not null)
+            {
+                <p class="text-muted mb-0">@(Model.SonrakiAcilisYarin ? "Yarın" : "Bugün") saat @Model.SonrakiAcilis.Value.ToString("HH:mm")'da açılıyoruz.</p>
+            }
+        }
+    </div>
+</div>

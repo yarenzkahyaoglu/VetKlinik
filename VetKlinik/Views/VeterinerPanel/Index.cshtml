@@ -80,7 +80,7 @@ else
                     <td>@r.EvcilHayvan!.Ad <span class="text-muted small">(@r.EvcilHayvan.Tur)</span></td>
                     <td>@r.EvcilHayvan.Sahip?.AdSoyad</td>
                     <td>@r.Hizmet!.Ad <span class="text-muted small">(@r.Hizmet.SureDakika dk)</span></td>
-                    <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /></td>
+                    <td><partial name="~/Views/Randevular/_DurumRozeti.cshtml" model="r.Durum" /><partial name="~/Views/Randevular/_AsistanRozeti.cshtml" model="r.AsistanlaAlindi" /></td>
                     <td class="text-end">
                         <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Detay</a>
                         @if (r.Durum == RandevuDurumu.Bekliyor)

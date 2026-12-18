@@ -1,0 +1,39 @@
+@model List<VetKlinik.Web.Models.VeterinerPuanViewModel>
+@{ ViewData["Title"] = "Veterinerlerimiz"; }
+
+<h1 class="h3 mb-4">Veterinerlerimiz</h1>
+
+@if (Model.Count == 0)
+{
+    <div class="alert alert-info">Henüz veteriner eklenmemiş.</div>
+}
+
+<div class="row g-3">
+    @foreach (var v in Model)
+    {
+        <div class="col-12 col-md-6 col-lg-4">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h2 class="h5 mb-1">@v.AdSoyad</h2>
+                    <p class="text-muted mb-2">@v.Uzmanlik · @v.MesaiBaslangic.ToString("HH:mm") - @v.MesaiBitis.ToString("HH:mm")</p>
+                    <div class="mb-2">
+                        @if (v.Ortalama is null)
+                        {
+                            <span class="text-muted small">Henüz puan yok</span>
+                        }
+                        else
+                        {
+                            <partial name="_Yildizlar" model="v.Ortalama.Value" />
+                            <strong class="ms-1">@v.Ortalama.Value.ToString("0.0")</strong>
+                            <span class="text-muted small">(@v.PuanSayisi değerlendirme)</span>
+                        }
+                    </div>
+                    @foreach (var h in v.Hizmetler)
+                    {
+                        <span class="badge bg-secondary">@h</span>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
